@@ -1,0 +1,35 @@
+# Dependency directories
+node_modules/
+
+# Coverage output
+coverage/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# CointMU local session & network state (encrypted key / local-only config)
+.cmu-session
+.cmu-session.*.tmp
+.cmu-session.bak-*
+.cmu-networks.json
+.cmu-wallets.json
+
+# Compiled artifacts & build cache
+artifacts/
+cache/
+build/
+dist/
+
+# Local devnet deployment records
+deployments/local/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
