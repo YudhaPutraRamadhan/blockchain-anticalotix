@@ -1,0 +1,48 @@
+<%- include("head", { title: "Pilih Akun Demo" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Pilih Identitas Akun Demo</h1>
+    <p>Simulasi multi-peran tanpa MetaMask. Penandatanganan transaksi dilakukan oleh server berdasarkan akun yang dipilih.</p>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <strong>Tips Demo Multi-User:</strong> Buka aplikasi di 2–3 jendela browser berbeda (misal Chrome biasa, Incognito, dan Edge) untuk menjalankan peran <strong>Organizer</strong>, <strong>Pembeli 1</strong>, <strong>Pembeli 2</strong>, dan <strong>Gatekeeper</strong> secara bersamaan.
+</div>
+
+<% if (!users || users.length === 0) { %>
+  <div class="empty-state">
+    <h3>Belum ada akun yang terkonfigurasi</h3>
+    <p>Pastikan <code>PRIVATE_KEY</code> dan <code>DEMO_KEYS</code> sudah diisi pada file <code>.env</code>.</p>
+  </div>
+<% } else { %>
+  <div class="grid">
+    <% users.forEach(function(u) { %>
+      <div class="card">
+        <div class="card-banner">
+          <div>
+            <h3><%= u.label %></h3>
+          </div>
+          <span class="badge badge-info"><%= u.role.toUpperCase() %></span>
+        </div>
+
+        <div class="meta-list">
+          <div class="meta-item" style="grid-column: span 2;">
+            <span>Alamat Wallet</span>
+            <strong class="mono"><%= u.address %></strong>
+          </div>
+        </div>
+
+        <form method="POST" action="/login">
+          <input type="hidden" name="uid" value="<%= u.idx %>" />
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Masuk sebagai <%= u.label %>
+          </button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("foot") %>

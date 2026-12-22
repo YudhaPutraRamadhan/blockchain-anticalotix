@@ -1,0 +1,100 @@
+<%- include("head", { title: "Verifikasi & Check-In Gatekeeper" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Verifikasi &amp; Check-In Gatekeeper</h1>
+    <p>Cek keabsahan kepemilikan NFT secara real-time di blockchain dan kunci status tiket agar tidak bisa dipakai ulang.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 style="margin: 0; color: var(--primary); font-size: 1.15rem;">Scan / Input Data Tiket</h2>
+    <form method="POST" action="/gatekeeper/verify">
+      <div class="form-group">
+        <label for="qrPayload">Tempel Payload QR (JSON dari Tiket Saya)</label>
+        <textarea id="qrPayload" name="qrPayload" rows="3" placeholder='{"tokenId":1,"owner":"0x..."}'><%= queryInput.qrPayload %></textarea>
+      </div>
+
+      <p class="muted" style="margin: 4px 0 10px;">Atau isi manual jika tidak memakai payload QR:</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tokenId">Token ID</label>
+          <input id="tokenId" type="number" name="tokenId" min="1" value="<%= queryInput.tokenId %>" placeholder="1" />
+        </div>
+        <div class="form-group">
+          <label for="owner">Alamat Pemilik</label>
+          <input id="owner" type="text" name="owner" value="<%= queryInput.owner %>" placeholder="0x..." />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Cek Keabsahan On-Chain</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin: 0; color: var(--primary); font-size: 1.15rem;">Hasil Verifikasi Smart Contract</h2>
+
+    <% if (verifyError) { %>
+      <div class="alert alert-err" style="margin-bottom: 0;"><%= verifyError %></div>
+    <% } else if (!verification) { %>
+      <div class="empty-state">
+        <p>Belum ada tiket yang dicek. Tempel payload QR atau masukkan Token ID dan alamat pemilik di sebelah kiri.</p>
+      </div>
+    <% } else { %>
+      <div class="alert <%= verification.valid ? 'alert-ok' : 'alert-err' %>" style="margin-bottom: 6px;">
+        <% if (verification.valid) { %>
+          <strong>TIKET VALID</strong> — Siap untuk Check-In.
+        <% } else { %>
+          <strong>TIKET TIDAK VALID / DITOLAK</strong>
+          <% if (verification.isUsed) { %> (Sudah pernah Check-In) <% } %>
+          <% if (verification.isListed) { %> (Tiket sedang di-list di Fair Resale) <% } %>
+        <% } %>
+      </div>
+
+      <div class="meta-list">
+        <div class="meta-item">
+          <span>Event</span>
+          <strong>#<%= verification.eventId %> — <%= verification.eventName %></strong>
+        </div>
+        <div class="meta-item">
+          <span>Token ID</span>
+          <strong>#<%= verification.tokenId %></strong>
+        </div>
+        <div class="meta-item">
+          <span>Pemilik Diklaim</span>
+          <strong><%= verification.claimedOwnerLabel %></strong>
+        </div>
+        <div class="meta-item">
+          <span>Pemilik Asli On-Chain</span>
+          <strong><%= verification.currentOwnerLabel %></strong>
+        </div>
+        <div class="meta-item">
+          <span>Status Terpakai</span>
+          <strong><%= verification.isUsed ? "SUDAH DIPAKAI" : "Belum Dipakai" %></strong>
+        </div>
+        <div class="meta-item">
+          <span>Status Resale</span>
+          <strong><%= verification.isListed ? "Sedang Dijual" : "Tidak Dijual" %></strong>
+        </div>
+      </div>
+
+      <% if (!verification.canCheckIn) { %>
+        <div class="alert alert-info" style="margin-bottom: 0;">
+          Catatan: Akun aktif (<strong><%= me.label %></strong>) belum terdaftar sebagai Gatekeeper/Organizer event ini. Jika tombol Check-In ditekan, Smart Contract akan menolak transaksi.
+        </div>
+      <% } %>
+
+      <form method="POST" action="/gatekeeper/checkin">
+        <input type="hidden" name="tokenId" value="<%= verification.tokenId %>" />
+        <input type="hidden" name="owner" value="<%= verification.claimedOwner %>" />
+        <button type="submit" class="btn btn-accent" style="width: 100%;">
+          Konfirmasi Check-In Permanen (#<%= verification.tokenId %>)
+        </button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%- include("foot") %>

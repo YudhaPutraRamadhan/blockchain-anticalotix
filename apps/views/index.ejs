@@ -1,0 +1,80 @@
+<%- include("head", { title: "Katalog Event" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Katalog Event</h1>
+    <p>Pilih event dan beli tiket NFT langsung dari Smart Contract dengan perlindungan aturan anti-calo on-chain.</p>
+  </div>
+  <div class="inline-actions">
+    <a href="/resale" class="btn btn-outline">Lihat Pasar Fair Resale</a>
+    <a href="/my-tickets" class="btn btn-accent">Tiket Saya</a>
+  </div>
+</div>
+
+<% if (!events || events.length === 0) { %>
+  <div class="empty-state">
+    <h3>Belum ada event tersedia</h3>
+    <p>Organizer dapat membuat event baru di halaman <a href="/organizer">Dashboard Organizer</a>, atau jalankan <code>node scripts/seed.js</code>.</p>
+  </div>
+<% } else { %>
+  <div class="grid">
+    <% events.forEach(function(ev) { %>
+      <div class="card">
+        <div class="card-banner">
+          <div>
+            <h3>#<%= ev.id %> — <%= ev.name %></h3>
+            <small style="opacity: 0.9;"><%= ev.date %> • <%= ev.time %></small>
+          </div>
+          <% if (!ev.isActive) { %>
+            <span class="badge badge-danger">Ditutup</span>
+          <% } else if (ev.remainingSupply === 0) { %>
+            <span class="badge badge-warn">Habis</span>
+          <% } else { %>
+            <span class="badge badge-ok">Aktif</span>
+          <% } %>
+        </div>
+
+        <p class="muted" style="margin: 0;">
+          <strong>Lokasi:</strong> <%= ev.location %><br />
+          <%= ev.description || "Event resmi berbasis tiket NFT AntiCaloTix." %>
+        </p>
+
+        <div class="meta-list">
+          <div class="meta-item">
+            <span>Harga Primer</span>
+            <strong><%= ev.price %> <%= symbol %></strong>
+          </div>
+          <div class="meta-item">
+            <span>Sisa Kuota</span>
+            <strong><%= ev.remainingSupply %> / <%= ev.maxSupply %></strong>
+          </div>
+          <div class="meta-item">
+            <span>Batas / Wallet</span>
+            <strong>
+              <%= ev.maxPerWallet %> tiket
+              <% if (typeof ev.viewerBoughtCount === "number") { %>
+                (Anda: <%= ev.viewerBoughtCount %>/<%= ev.maxPerWallet %>)
+              <% } %>
+            </strong>
+          </div>
+          <div class="meta-item">
+            <span>Maks. Resale</span>
+            <strong><%= ev.maxResalePrice %> <%= symbol %> (<%= ev.royaltyPercent %>% royalti)</strong>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size: 0.8rem;">
+          Organizer: <span class="mono"><%= ev.organizerLabel %></span>
+        </div>
+
+        <form method="POST" action="/buy/<%= ev.id %>">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Beli Tiket (<%= ev.price %> <%= symbol %>)
+          </button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("foot") %>

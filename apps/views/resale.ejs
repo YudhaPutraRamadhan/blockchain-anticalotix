@@ -1,0 +1,60 @@
+<%- include("head", { title: "Fair Resale Marketplace" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Pasar Fair Resale (Anti-Calo)</h1>
+    <p>Seluruh tiket jual ulang dijamin memiliki harga tidak melebihi batas maksimal Smart Contract dan pembayarannya berlangsung atomik.</p>
+  </div>
+  <a href="/my-tickets" class="btn btn-outline">Jual Tiket Saya</a>
+</div>
+
+<% if (!listings || listings.length === 0) { %>
+  <div class="empty-state">
+    <h3>Belum ada tiket yang dijual ulang</h3>
+    <p>Pemilik tiket dapat memasang tiket ke Fair Resale melalui halaman <a href="/my-tickets">Tiket Saya</a>.</p>
+  </div>
+<% } else { %>
+  <div class="grid">
+    <% listings.forEach(function(item) { %>
+      <div class="card">
+        <div class="card-banner">
+          <div>
+            <h3>Tiket #<%= item.tokenId %> — <%= item.eventName %></h3>
+            <small style="opacity: 0.9;">Penjual: <%= item.sellerLabel %></small>
+          </div>
+          <span class="badge badge-info">Resale</span>
+        </div>
+
+        <div class="meta-list">
+          <div class="meta-item">
+            <span>Harga Jual Ulang</span>
+            <strong style="color: var(--primary);"><%= item.resalePrice %> <%= symbol %></strong>
+          </div>
+          <div class="meta-item">
+            <span>Harga Asli / Maks</span>
+            <strong><%= item.originalPrice %> / <%= item.maxResalePrice %> <%= symbol %></strong>
+          </div>
+        </div>
+
+        <div class="inline-actions" style="justify-content: space-between;">
+          <a href="/ticket/<%= item.tokenId %>" class="btn btn-outline btn-sm">Audit Riwayat</a>
+
+          <% if (me && item.seller.toLowerCase() === me.address.toLowerCase()) { %>
+            <form method="POST" action="/resale/cancel/<%= item.tokenId %>">
+              <input type="hidden" name="from" value="resale" />
+              <button type="submit" class="btn btn-danger btn-sm">Batalkan Jual</button>
+            </form>
+          <% } else { %>
+            <form method="POST" action="/resale/buy/<%= item.tokenId %>">
+              <button type="submit" class="btn btn-accent btn-sm">
+                Beli (<%= item.resalePrice %> <%= symbol %>)
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("foot") %>

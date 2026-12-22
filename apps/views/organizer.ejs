@@ -1,0 +1,143 @@
+<%- include("head", { title: "Dashboard Organizer" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Dashboard Organizer</h1>
+    <p>Buat event beserta batas anti-calo, tunjuk Gatekeeper, dan tarik saldo pendapatan dari Smart Contract.</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="card">
+    <span class="muted">Saldo Bisa Ditarik (Akun Aktif)</span>
+    <strong style="font-size: 1.5rem; color: var(--primary);"><%= pendingWithdrawal %> <%= symbol %></strong>
+    <form method="POST" action="/organizer/withdraw">
+      <button type="submit" class="btn btn-primary btn-sm">Withdraw Pendapatan</button>
+    </form>
+  </div>
+  <div class="card">
+    <span class="muted">Total Saldo Tersimpan di Contract</span>
+    <strong style="font-size: 1.5rem; color: var(--accent);"><%= contractBalance %> <%= symbol %></strong>
+    <span class="muted" style="font-size: 0.8rem;">Mencakup hasil primer &amp; royalti semua organizer</span>
+  </div>
+  <div class="card">
+    <span class="muted">Event Milik Anda</span>
+    <strong style="font-size: 1.5rem; color: var(--text);"><%= events.length %> Event</strong>
+    <span class="muted" style="font-size: 0.8rem;">Akun aktif: <%= me.label %></span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 style="margin: 0; color: var(--primary); font-size: 1.15rem;">Buat Event Baru</h2>
+    <form method="POST" action="/events">
+      <div class="form-group">
+        <label for="name">Nama Event</label>
+        <input id="name" type="text" name="name" placeholder="Contoh: Festival Teknologi UMY 2026" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="price">Harga Tiket (<%= symbol %>)</label>
+          <input id="price" type="text" name="price" placeholder="2" required />
+        </div>
+        <div class="form-group">
+          <label for="maxResalePrice">Batas Maks Resale (<%= symbol %>)</label>
+          <input id="maxResalePrice" type="text" name="maxResalePrice" placeholder="2.2" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="maxSupply">Kuota Total</label>
+          <input id="maxSupply" type="number" name="maxSupply" min="1" value="20" required />
+        </div>
+        <div class="form-group">
+          <label for="maxPerWallet">Maks Tiket / Wallet</label>
+          <input id="maxPerWallet" type="number" name="maxPerWallet" min="1" value="2" required />
+        </div>
+        <div class="form-group">
+          <label for="royaltyBps">Royalti Resale (bps, 500 = 5%)</label>
+          <input id="royaltyBps" type="number" name="royaltyBps" min="0" max="1000" value="500" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date">Tanggal (Off-Chain)</label>
+          <input id="date" type="date" name="date" />
+        </div>
+        <div class="form-group">
+          <label for="time">Jam (Off-Chain)</label>
+          <input id="time" type="text" name="time" placeholder="19:00 WIB" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Lokasi Venue (Off-Chain)</label>
+        <input id="location" type="text" name="location" placeholder="Sportorium UMY" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Deskripsi Singkat (Off-Chain)</label>
+        <textarea id="description" name="description" rows="2" placeholder="Deskripsi acara..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Terbitkan Event ke Blockchain</button>
+    </form>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <h2 style="margin: 0; color: var(--primary); font-size: 1.15rem;">Daftar Event Anda</h2>
+    <% if (!events || events.length === 0) { %>
+      <div class="empty-state">
+        <p>Belum ada event yang dibuat oleh akun <strong><%= me.label %></strong>.</p>
+      </div>
+    <% } else { %>
+      <% events.forEach(function(ev) { %>
+        <div class="card">
+          <div class="card-banner">
+            <div>
+              <h3>#<%= ev.id %> — <%= ev.name %></h3>
+              <small style="opacity: 0.9;">Terjual: <%= ev.mintedCount %> / <%= ev.maxSupply %> • Harga: <%= ev.price %> <%= symbol %></small>
+            </div>
+            <span class="badge <%= ev.isActive ? 'badge-ok' : 'badge-danger' %>">
+              <%= ev.isActive ? 'Aktif' : 'Ditutup' %>
+            </span>
+          </div>
+
+          <div class="inline-actions" style="justify-content: space-between;">
+            <span class="muted">Maks/Wallet: <strong><%= ev.maxPerWallet %></strong> • Maks Resale: <strong><%= ev.maxResalePrice %> <%= symbol %></strong></span>
+            <form method="POST" action="/events/<%= ev.id %>/toggle">
+              <button type="submit" class="btn btn-outline btn-sm">
+                <%= ev.isActive ? 'Tutup Penjualan' : 'Buka Penjualan' %>
+              </button>
+            </form>
+          </div>
+
+          <form method="POST" action="/events/<%= ev.id %>/gatekeeper" style="border-top: 1px solid var(--border); padding-top: 12px;">
+            <label for="gk-<%= ev.id %>">Atur Gatekeeper Event #<%= ev.id %></label>
+            <div class="form-row" style="margin-top: 6px; margin-bottom: 8px;">
+              <select onchange="fillGatekeeperAddress(this, 'gk-<%= ev.id %>')">
+                <option value="">-- Pilih cepat akun demo --</option>
+                <% users.forEach(function(u) { %>
+                  <option value="<%= u.address %>"><%= u.label %> (<%= short(u.address) %>)</option>
+                <% }) %>
+              </select>
+              <select name="status">
+                <option value="true">Aktifkan Gatekeeper</option>
+                <option value="false">Cabut Gatekeeper</option>
+              </select>
+            </div>
+            <div class="inline-actions">
+              <input id="gk-<%= ev.id %>" type="text" name="gatekeeper" placeholder="0xAlamatGatekeeper..." style="flex: 1;" required />
+              <button type="submit" class="btn btn-accent btn-sm">Simpan</button>
+            </div>
+          </form>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include("foot") %>

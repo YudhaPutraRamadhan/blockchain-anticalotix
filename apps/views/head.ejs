@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== "undefined" ? title + " — " : "" %>AntiCaloTix</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span>AntiCaloTix</span>
+        <span class="brand-pill">NFT Ticketing</span>
+      </a>
+
+      <% if (me) { %>
+        <nav class="nav-links">
+          <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Katalog Event</a>
+          <a href="/resale" class="<%= currentPath === '/resale' ? 'active' : '' %>">Fair Resale</a>
+          <a href="/my-tickets" class="<%= currentPath === '/my-tickets' ? 'active' : '' %>">Tiket Saya</a>
+          <a href="/organizer" class="<%= currentPath === '/organizer' ? 'active' : '' %>">Organizer</a>
+          <a href="/gatekeeper" class="<%= currentPath === '/gatekeeper' ? 'active' : '' %>">Gatekeeper</a>
+        </nav>
+
+        <div class="nav-user">
+          <div class="user-chip">
+            <strong><%= me.label %></strong>
+            <span class="mono"><%= short(me.address) %></span>
+            <% if (balance !== null) { %>
+              <span>• <strong><%= Number(balance).toFixed(4).replace(/\.?0+$/, '') %> <%= symbol %></strong></span>
+            <% } %>
+          </div>
+          <a href="/logout" class="btn btn-outline btn-sm">Ganti Akun</a>
+        </div>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="container">
+    <% if (ok) { %>
+      <div class="alert alert-ok"><%= ok %></div>
+    <% } %>
+    <% if (err) { %>
+      <div class="alert alert-err"><%= err %></div>
+    <% } %>

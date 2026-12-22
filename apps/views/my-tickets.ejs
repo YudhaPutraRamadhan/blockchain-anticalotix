@@ -1,0 +1,78 @@
+<%- include("head", { title: "Tiket Saya" }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Koleksi Tiket Saya</h1>
+    <p>QR Code tiket hanya berlaku bagi pemilik sah on-chain. Anda juga dapat menjual ulang tiket sesuai batas harga Fair Resale.</p>
+  </div>
+  <a href="/" class="btn btn-outline">Jelajahi Event</a>
+</div>
+
+<% if (!tickets || tickets.length === 0) { %>
+  <div class="empty-state">
+    <h3>Anda belum memiliki tiket NFT</h3>
+    <p>Beli tiket di <a href="/">Katalog Event</a> atau <a href="/resale">Pasar Fair Resale</a>.</p>
+  </div>
+<% } else { %>
+  <div class="grid">
+    <% tickets.forEach(function(t) { %>
+      <div class="card">
+        <div class="card-banner">
+          <div>
+            <h3>Tiket #<%= t.tokenId %> — <%= t.eventName %></h3>
+            <small style="opacity: 0.9;">Dicetak: <%= t.mintedAt %></small>
+          </div>
+          <% if (t.isUsed) { %>
+            <span class="badge badge-danger">Sudah Dipakai</span>
+          <% } else if (t.isListed) { %>
+            <span class="badge badge-warn">Dijual (<%= t.listingPrice %> <%= symbol %>)</span>
+          <% } else { %>
+            <span class="badge badge-ok">Aktif</span>
+          <% } %>
+        </div>
+
+        <div class="qr-box">
+          <img src="<%= t.qrDataUrl %>" alt="QR Tiket #<%= t.tokenId %>" width="160" height="160" />
+          <div class="mono" style="text-align: center; max-width: 100%; font-size: 0.74rem; color: var(--muted);">
+            <%= t.qrPayload %>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('<%= t.qrPayload.replace(/'/g, "\\'") %>', this)">
+            Salin Payload QR
+          </button>
+        </div>
+
+        <div class="meta-list">
+          <div class="meta-item">
+            <span>Harga Asli</span>
+            <strong><%= t.originalPrice %> <%= symbol %></strong>
+          </div>
+          <div class="meta-item">
+            <span>Batas Maks Resale</span>
+            <strong><%= t.maxResalePrice %> <%= symbol %></strong>
+          </div>
+        </div>
+
+        <div class="inline-actions" style="justify-content: space-between;">
+          <a href="/ticket/<%= t.tokenId %>" class="btn btn-outline btn-sm">Detail & Riwayat</a>
+          <% if (t.isListed) { %>
+            <form method="POST" action="/resale/cancel/<%= t.tokenId %>">
+              <button type="submit" class="btn btn-danger btn-sm">Batalkan Jual</button>
+            </form>
+          <% } %>
+        </div>
+
+        <% if (!t.isListed) { %>
+          <form method="POST" action="/resale/list/<%= t.tokenId %>" style="border-top: 1px solid var(--border); padding-top: 12px;">
+            <label for="price-<%= t.tokenId %>">Jual Ulang di Fair Resale (maks <%= t.maxResalePrice %> <%= symbol %>)</label>
+            <div class="inline-actions" style="margin-top: 6px;">
+              <input id="price-<%= t.tokenId %>" type="text" name="price" placeholder="Contoh: <%= t.maxResalePrice %>" style="flex: 1;" required />
+              <button type="submit" class="btn btn-primary btn-sm">List Resale</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include("foot") %>

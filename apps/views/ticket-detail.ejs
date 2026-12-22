@@ -1,0 +1,108 @@
+<%- include("head", { title: "Detail Tiket #" + ticket.tokenId }) %>
+
+<div class="page-header">
+  <div>
+    <h1>Detail Tiket #<%= ticket.tokenId %></h1>
+    <p>Bukti kepemilikan tunggal dan riwayat perpindahan permanen on-chain.</p>
+  </div>
+  <div class="inline-actions">
+    <a href="/my-tickets" class="btn btn-outline">Tiket Saya</a>
+    <a href="/resale" class="btn btn-outline">Fair Resale</a>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom: 24px;">
+  <div class="card">
+    <div class="card-banner">
+      <div>
+        <h3><%= event.name %></h3>
+        <small style="opacity: 0.9;"><%= event.date %> • <%= event.time %> • <%= event.location %></small>
+      </div>
+      <% if (ticket.isUsed) { %>
+        <span class="badge badge-danger">Sudah Dipakai (USED)</span>
+      <% } else if (ticket.isListed) { %>
+        <span class="badge badge-warn">Sedang Dijual (<%= ticket.listingPrice %> <%= symbol %>)</span>
+      <% } else { %>
+        <span class="badge badge-ok">Aktif & Valid</span>
+      <% } %>
+    </div>
+
+    <div class="meta-list">
+      <div class="meta-item">
+        <span>Pemilik Saat Ini</span>
+        <strong><%= ticket.ownerLabel %></strong>
+      </div>
+      <div class="meta-item">
+        <span>Waktu Cetak (Mint)</span>
+        <strong><%= ticket.mintedAt %></strong>
+      </div>
+      <div class="meta-item">
+        <span>Harga Asli</span>
+        <strong><%= ticket.originalPrice %> <%= symbol %></strong>
+      </div>
+      <div class="meta-item">
+        <span>Batas Maks Resale</span>
+        <strong><%= event.maxResalePrice %> <%= symbol %> (<%= event.royaltyPercent %>% royalti)</strong>
+      </div>
+      <div class="meta-item" style="grid-column: span 2;">
+        <span>Alamat Wallet Pemilik</span>
+        <strong class="mono"><%= ticket.owner %></strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="align-items: center; justify-content: center;">
+    <h3 style="margin: 0; color: var(--primary);">QR Code Verifikasi Venue</h3>
+    <div class="qr-box" style="width: 100%;">
+      <img src="<%= ticket.qrDataUrl %>" alt="QR Tiket #<%= ticket.tokenId %>" width="210" height="210" />
+      <div class="mono" style="text-align: center; font-size: 0.78rem; color: var(--muted);">
+        <%= ticket.qrPayload %>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="copyText('<%= ticket.qrPayload.replace(/'/g, "\\'") %>', this)">
+        Salin Payload QR untuk Gatekeeper
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin: 0; color: var(--primary); font-size: 1.15rem;">Riwayat Kepemilikan On-Chain (Audit Trail)</h2>
+  <% if (!history || history.length === 0) { %>
+    <p class="muted">Belum ada catatan riwayat.</p>
+  <% } else { %>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Aksi</th>
+            <th>Dari</th>
+            <th>Ke</th>
+            <th>Nominal</th>
+            <th>Waktu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% history.forEach(function(h) { %>
+            <tr>
+              <td>
+                <% if (h.action === "MINT") { %>
+                  <span class="badge badge-info">MINT</span>
+                <% } else if (h.action === "RESALE") { %>
+                  <span class="badge badge-warn">RESALE</span>
+                <% } else { %>
+                  <span class="badge badge-ok">CHECKIN</span>
+                <% } %>
+              </td>
+              <td><%= h.fromLabel %></td>
+              <td><%= h.toLabel %></td>
+              <td><strong><%= h.price %> <%= symbol %></strong></td>
+              <td><%= h.time %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include("foot") %>
