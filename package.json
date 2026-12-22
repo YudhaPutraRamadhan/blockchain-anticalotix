@@ -3,10 +3,16 @@
   "version": "1.0.0",
   "description": "AntiCaloTix - Sistem Tiket Event Anti-Calo Berbasis NFT (Kelompok 2 - Blockchain A)",
   "scripts": {
+    "start": "node apps/app.js",
+    "seed": "node scripts/seed.js",
+    "scenario": "node scripts/scenario.js",
     "test": "cmu test"
   },
   "dependencies": {
-    "ethers": "^6.18.0"
+    "ejs": "^7.0.2",
+    "ethers": "^6.18.0",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "chai": "^6.3.0",
