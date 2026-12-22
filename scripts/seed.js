@@ -14,15 +14,15 @@ const CHAIN_ID = Number(process.env.CHAIN_ID || 1912);
 const SYMBOL = process.env.SYMBOL || "CMU";
 const CONTRACT_ADDRESS = (process.env.CONTRACT_ADDRESS || "").trim();
 const ABI_PATH = path.resolve("artifacts", "EventTicketNFT.json");
-const FUND_PER_WALLET = process.env.SEED_FUND_AMOUNT || "10";
+const FUND_PER_WALLET = process.env.SEED_FUND_AMOUNT || "4";
 
 const SEED_EVENTS = [
   {
     name: "Konser Musik Kampus UMY 2026",
-    price: "2",
+    price: "1",
     maxSupply: 20,
     maxPerWallet: 2,
-    maxResalePrice: "2.2",
+    maxResalePrice: "1.1",
     royaltyBps: 500, // 5%
     meta: {
       date: "2026-12-28",
@@ -35,10 +35,10 @@ const SEED_EVENTS = [
   },
   {
     name: "Seminar Nasional Blockchain TI UMY",
-    price: "1",
+    price: "0.5",
     maxSupply: 30,
     maxPerWallet: 1,
-    maxResalePrice: "1.1",
+    maxResalePrice: "0.55",
     royaltyBps: 500, // 5%
     meta: {
       date: "2027-01-10",
