@@ -1,0 +1,16 @@
+{
+  "1": {
+    "date": "2026-12-28",
+    "time": "19:00 WIB",
+    "location": "Sportorium UMY, Yogyakarta",
+    "description": "Konser musik tahunan kampus dengan sistem tiket NFT anti-calo. Maksimal 2 tiket per wallet dan batas jual ulang 110% dari harga asli.",
+    "poster": "/images/event-concert.png"
+  },
+  "2": {
+    "date": "2027-01-10",
+    "time": "09:00 WIB",
+    "location": "Gedung AR Fachruddin B Lt. 5, UMY",
+    "description": "Seminar teknologi Web3 dan Smart Contract oleh Prodi TI UMY. Ketat 1 tiket per wallet untuk mencegah penimbunan.",
+    "poster": "/images/event-seminar.png"
+  }
+}
