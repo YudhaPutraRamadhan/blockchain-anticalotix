@@ -98,7 +98,7 @@ Tooling terverifikasi di mesin saat ini:
 
 ## 5. Regulasi Keamanan Kredensial & Git / GitHub
 
-- **Target Repository:** `https://github.com/YudhaPutraRamadhan/project-akhir-Blockchain.git` (terkonfirmasi oleh tim).
+- **Target Repository:** `https://github.com/YudhaPutraRamadhan/blockchain-anticalotix.git` (terkonfirmasi oleh tim).
 - **Aturan Kritis `.gitignore`:** Wajib mencakup `.env`, `.env.*` (kecuali `.env.example`), `node_modules/`, `artifacts/`, `cache/`, `build/`, `dist/`, `deployments/local/`, `.cmu-*`, `*.log`, `.DS_Store`, dan `Thumbs.db`.
 
 ### Aturan Kritis Sebelum Commit Pertama
